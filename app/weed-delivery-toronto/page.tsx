@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import DeliveryContent from "../delivery/DeliveryContent";
+import DeliveryPageBody from "../delivery/DeliveryPageBody";
 import menu from "../delivery/delivery-menu.json";
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ export default function WeedDeliveryPage() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <DeliveryContent />
+      <DeliveryPageBody />
     </>
   );
 }
