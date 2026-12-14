@@ -228,6 +228,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${BASE}/resources/why-is-it-called-a-joint`,
+      lastModified: "2026-12-14",
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     ...seoPages,
     ...fleetArticlePages,
   ];
