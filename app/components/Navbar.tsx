@@ -116,7 +116,7 @@ export default function Navbar() {
       </div>
       <CohortDeliveryActions />
     </nav>
-    <SixRedLeafTopBanner />
+    {pathname !== "/" ? <SixRedLeafTopBanner /> : null}
     </>
   );
 }
