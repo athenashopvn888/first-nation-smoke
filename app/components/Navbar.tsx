@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useCigaretteState } from "./CigaretteStateProvider";
 import { storeClaimsOpen24Hours } from "../lib/storeIdentity";
+import SixRedLeafTopBanner from "./SixRedLeafTopBanner";
 import styles from "./Navbar.module.css";
 
 const ALL_LINKS: { href: string; label: string; featured?: boolean }[] = [
@@ -49,6 +50,7 @@ export default function Navbar() {
   const advanceScrollBar = () => { const scrollBar = scrollBarRef.current; if (!scrollBar) return; const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; scrollBar.scrollBy({ left: Math.max(180, scrollBar.clientWidth * 0.75), behavior: reduceMotion ? "auto" : "smooth" }); };
 
   return (
+    <>
     <nav className={styles.navbar} id="main-nav" aria-label="Site menu">
       {/* Top bar — logo + open now */}
       <div className={styles.topBar}>
@@ -114,5 +116,7 @@ export default function Navbar() {
       </div>
       <CohortDeliveryActions />
     </nav>
+    {pathname !== "/" ? <SixRedLeafTopBanner /> : null}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PreferredSourceButton from "./PreferredSourceButton";
+import SixRedLeafTopBanner from "./SixRedLeafTopBanner";
 import styles from "./WeedOwnerPage.module.css";
 import { STORE } from "../lib/storeIdentity";
 import { SHOW_CIGARETTES } from "../lib/showCigarettes";
@@ -53,6 +54,7 @@ export function WeedOwnerPage() {
   return (
     <main className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <SixRedLeafTopBanner />
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Open 24 Hours · Adults 19+ · Eglinton West</p>
         <h1>{storeName} — Weed Dispensary in Toronto</h1>
