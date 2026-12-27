@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import styles from "./SixRedLeafTopBanner.module.css";
+import { useSixRedLeafBannerConfig } from "./useSixRedLeafBannerConfig";
 
 const DESKTOP_SRC = "/images/sixredleaf-delivery-desktop.webp";
 const MOBILE_SRC = "/images/sixredleaf-delivery-mobile.webp";
@@ -18,7 +19,8 @@ function isTvBoardPath(pathname: string) {
 
 export default function SixRedLeafTopBanner() {
   const pathname = usePathname() || "";
-  if (isTvBoardPath(pathname)) return null;
+  const srl = useSixRedLeafBannerConfig();
+  if (isTvBoardPath(pathname) || !srl.visible) return null;
 
   return (
     <aside
@@ -28,7 +30,7 @@ export default function SixRedLeafTopBanner() {
     >
       <a
         className={styles.link}
-        href="https://sixredleaf.com/delivery"
+        href={srl.href}
         target="_blank"
         rel="sponsored noopener noreferrer"
       >
@@ -36,7 +38,7 @@ export default function SixRedLeafTopBanner() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={styles.desktopImage}
-            src={DESKTOP_SRC}
+            src={srl.desktopImage ?? DESKTOP_SRC}
             alt={IMAGE_ALT}
             width={1440}
             height={480}
@@ -44,7 +46,7 @@ export default function SixRedLeafTopBanner() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={styles.mobileImage}
-            src={MOBILE_SRC}
+            src={srl.mobileImage ?? MOBILE_SRC}
             alt={IMAGE_ALT}
             width={800}
             height={800}
