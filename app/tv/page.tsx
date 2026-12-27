@@ -22,7 +22,7 @@ interface PricePoint { regular: number; sale: number | null; }
 interface Flower {
   sku: string; name: string; tier: string; type: "indica"|"sativa"|"hybrid";
   isHot: boolean; isSale: boolean; isMustTry?: boolean; thc: string;
-  price3g: PricePoint|null; price5g: PricePoint|null;
+  secondPack?: "5g" | "6g"; price3g: PricePoint|null; price5g: PricePoint|null;
   price14g: PricePoint|null; price28g: PricePoint|null;
   image: string; promoImage?: string|null;
 }
@@ -323,7 +323,7 @@ function FlowerCard({
             <div className={styles.detailMeta}>
               {hi?.thc && <span className={styles.detailThc}>{fmtTHC(hi.thc)}</span>}
               {hi?.price3g && <><span className={styles.detailSep}>·</span><span>3g <b>${hi.price3g.sale ?? hi.price3g.regular}</b></span></>}
-              {hi?.price5g && <><span className={styles.detailSep}>·</span><span>{isTop3 ? "6g" : "5g"} <b>${hi.price5g.sale ?? hi.price5g.regular}</b></span></>}
+              {hi?.price5g && <><span className={styles.detailSep}>·</span><span>{hi.secondPack ?? (isTop3 ? "6g" : "5g")} <b>${hi.price5g.sale ?? hi.price5g.regular}</b></span></>}
               {hi?.price14g && <><span className={styles.detailSep}>·</span><span>14g <b>${hi.price14g.sale ?? hi.price14g.regular}</b></span></>}
             </div>
           </div>
@@ -408,7 +408,7 @@ function FlowerCard({
                     )}
                     {p5 && (
                       <div className={styles.pLine}>
-                        <span className={styles.pLab}>{TOP_TIER_BUNDLE_LABELS.price5g}</span>
+                        <span className={styles.pLab}>{f.secondPack === "5g" ? "5g" : TOP_TIER_BUNDLE_LABELS.price5g}</span>
                         <PriceCell pp={p5} color={styles.priceBlue} />
                       </div>
                     )}

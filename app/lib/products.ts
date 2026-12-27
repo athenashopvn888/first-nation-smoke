@@ -1,5 +1,6 @@
 /* -- Product & Item Types -- */
 export interface FlowerProduct {
+  secondPack?: "5g" | "6g";
   sku: string;
   name: string;
   slug: string;
