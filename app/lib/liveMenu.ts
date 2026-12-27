@@ -1,6 +1,6 @@
 import { allFlowers, allItems, type FlowerProduct, type ItemProduct } from "./products";
 import { SHOW_CIGARETTES, isHiddenCigaretteItem } from "./showCigarettes";
-import { getTvData } from "./tvStock";
+import { getTvData } from "./fullPos";
 
 function visibleItems(items: ItemProduct[]): ItemProduct[] {
   if (SHOW_CIGARETTES) return items;
@@ -9,7 +9,7 @@ function visibleItems(items: ItemProduct[]): ItemProduct[] {
 
 /**
  * ONE product loader for every web page (Grok 2026-10-08/09): the same getTvData() call /api/tv-data uses
- * (same feed, validation, 5-min cache, live -> last-good -> static only as last resort),
+ * (same feed, validation, short POS cache, then a bounded last-good result),
  * so the web menu, /tv and /tv2 always show the same products.
  */
 export async function getLiveMenu(): Promise<{ flowers: FlowerProduct[]; items: ItemProduct[] }> {
@@ -18,8 +18,8 @@ export async function getLiveMenu(): Promise<{ flowers: FlowerProduct[]; items: 
     getTvData({ type: "items", staticFlowers: allFlowers, staticItems: allItems }),
   ]);
   return {
-    flowers: Array.isArray(f?.body) ? (f.body as unknown as FlowerProduct[]) : allFlowers,
-    items: visibleItems(Array.isArray(i?.body) ? (i.body as unknown as ItemProduct[]) : allItems),
+    flowers: Array.isArray(f?.body) ? (f.body as unknown as FlowerProduct[]) : [],
+    items: visibleItems(Array.isArray(i?.body) ? (i.body as unknown as ItemProduct[]) : []),
   };
 }
 

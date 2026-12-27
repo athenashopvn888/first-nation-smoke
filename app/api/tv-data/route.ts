@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import { getCigaretteSnapshot, reconcileSurfaceItems, snapshotHeaders } from "../../lib/cigaretteFeed";
 import { allFlowers, allItems } from "../../lib/products";
-import { getTvData } from "../../lib/tvStock";
+import { getTvData } from "../../lib/fullPos";
 
 export const runtime = "nodejs";
 
-// Always run the handler. Upstream Apps Script reads are cached for ~300s
-// inside getTvData; this response itself is not cached (Cache-Control: no-store).
+// The server reads POS independently of the cigarette schedule.
 export const revalidate = 0;
 
 export async function GET(request: Request) {

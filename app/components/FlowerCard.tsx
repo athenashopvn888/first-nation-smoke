@@ -43,7 +43,7 @@ export default function FlowerCard({
 }) {
   const tierCfg = TIER_CONFIG[tierKey];
   const deal3 = tierCfg?.deal3g ?? null;
-  const deal6 = tierCfg?.deal6g ?? null;
+  const deal6 = flower.secondPack === "5g" ? null : tierCfg?.deal6g ?? null;
   const isBogoTier = isBogoDeal(deal6);
   const listPrice3g = flower.price3g ? flower.price3g.regular : null;
   const listPerGram = listPrice3g !== null ? listPrice3g / 2 : null;
