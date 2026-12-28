@@ -86,8 +86,8 @@ test("FAQ questions are unique across 24h and Big Three", () => {
   ].flatMap((source) =>
     [...source.matchAll(/q: "([^"]+)"/g)].map((m) => m[1]),
   );
-  assert.equal(questions.length, 22);
-  assert.equal(new Set(questions).size, 22, `duplicate FAQ: ${questions.join(" | ")}`);
+  assert.equal(questions.length, 26);
+  assert.equal(new Set(questions).size, 26, `duplicate FAQ: ${questions.join(" | ")}`);
 });
 
 test("door-test 24h page owns open-now / near-me for this corridor", () => {

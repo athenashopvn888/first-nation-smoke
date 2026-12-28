@@ -4,16 +4,20 @@ import Link from "next/link";
 import Navbar from "../components/Navbar";
 import CigaretteSeasonalNotice from "../components/CigaretteSeasonalNotice";
 import { getCigaretteSnapshot, toPublicCigaretteState } from "../lib/cigaretteFeed";
-import { VAPE_PAGE_PATH } from "../lib/showCigarettes";
+import { VAPE_PAGE_PATH, isCigaretteCategory, isHiddenCigaretteItem } from "../lib/showCigarettes";
 import Footer from "../components/Footer";
 import LocalSeoMesh from "../components/LocalSeoMesh";
+import SafeImage from "../components/SafeImage";
 import { PATHS } from "../lib/organicPaths";
+import { getItemPriceDisplay } from "../lib/itemPricing";
+import { getWebMenuData } from "../lib/webMenu";
 import {
   STORE,
   faqPageJsonLd,
   stringifyJsonLd,
 } from "../lib/storeIdentity";
 import styles from "../visit/visit.module.css";
+import pageStyles from "./page.module.css";
 
 const PAGE_URL = `${STORE.url}${PATHS.nativeCigarettesLp}`;
 
@@ -33,6 +37,22 @@ const NATIVE_CIG_FAQS = [
   {
     q: "Is the cigarette shelf on the same Open 24 Hours walk-in as the rest of 1504?",
     a: "Yes, while the homepage hours card still says Open 24 Hours. Adults 19+ need government photo ID. Night-time door notes sit on the 24-hour Eglinton West page. This URL only covers the cigarette category.",
+  },
+  {
+    q: "Which cross-streets sit beside 1504 Eglinton Ave W for pack and carton pickup?",
+    a: "The walk-in is at 1504 Eglinton Ave W, Toronto, ON M6E 2G5, on Eglinton West between Dufferin Street and Oakwood Avenue in Little Jamaica. Use /visit for curb and TTC notes, then match the live cigarette cards on this page before you leave Fairbank.",
+  },
+  {
+    q: "Can adults 19+ collect cigarette packs and cartons at this Little Jamaica door after midnight?",
+    a: "Yes. First Nation Smoke at 1504 is listed Open 24 Hours, 7 days a week. Adults 19+ need valid photo ID at the door. Night-time approach notes stay on the 24-hour Eglinton West page; this URL stays with the cigarette packs and cartons.",
+  },
+  {
+    q: "Do pack and carton prices on this Eglinton West note stay fixed?",
+    a: "No. Live stock and posted prices come from the store menu loader that also fills /items/cigarettes. A card on this page can change when the Little Jamaica shelf changes. Confirm the current figure on the product card or at the 1504 counter.",
+  },
+  {
+    q: "Can I walk in, or ask about delivery, for cigarette packs and cartons from Eglinton West?",
+    a: "Walk-in is the 1504 Eglinton Ave W counter between Dufferin and Oakwood. Delivery ordering on this site uses a separate 10am–10pm path; the dispatcher confirms whether an address can be served. Adults 19+ with valid photo ID. This page lists packs and cartons from the live cigarette menu.",
   },
 ];
 
@@ -57,7 +77,12 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function NativeCigarettesEglintonWestPage() {
-  if (!toPublicCigaretteState(await getCigaretteSnapshot()).web) redirect(VAPE_PAGE_PATH);
+  const showCigarettes = toPublicCigaretteState(await getCigaretteSnapshot()).web;
+  if (!showCigarettes) redirect(VAPE_PAGE_PATH);
+  const { items: menuItems } = await getWebMenuData();
+  const cigaretteItems = menuItems.filter(
+    (item) => isCigaretteCategory(item.category) && !isHiddenCigaretteItem(item, showCigarettes),
+  );
   const webPageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -87,7 +112,7 @@ export default async function NativeCigarettesEglintonWestPage() {
       <Navbar />
       <CigaretteSeasonalNotice sticky />
 
-      <article className={styles.article}>
+      <article className={`${styles.article} ${pageStyles.articleWide}`}>
         <p className={styles.eyebrow}>
           Cigarette category · Eglinton West / Little Jamaica / Fairbank ·
           Adults 19+
@@ -123,6 +148,74 @@ export default async function NativeCigarettesEglintonWestPage() {
             <br />
             Corridor: {STORE.corridor}
           </p>
+        </section>
+
+        <section className={pageStyles.availability} aria-label="Packs and cartons availability">
+          <h2>Packs &amp; Cartons Only</h2>
+          <p>
+            Cigarette sales at this 1504 Eglinton Ave W counter are packs and
+            cartons only. Adults 19+ need valid photo ID. Live stock and
+            pricing on this page update from the store menu that also fills{" "}
+            <Link href={PATHS.itemsCigarettes}>/items/cigarettes</Link>.
+          </p>
+        </section>
+
+        <section className={pageStyles.menuSection} aria-labelledby="live-cigarette-menu-heading">
+          <h2 id="live-cigarette-menu-heading">
+            Live Cigarette &amp; Native Smokes Menu — Eglinton West
+          </h2>
+          <p className={pageStyles.menuIntro}>
+            These cards load the current CIGARETTE rows from the same live
+            store menu used on the cigarette category. Open a card for the
+            item page, or use the full shelf if a name is missing here.
+          </p>
+          {cigaretteItems.length > 0 ? (
+            <div className={pageStyles.grid}>
+              {cigaretteItems.map((item) => {
+                const itemPrice = getItemPriceDisplay(item.price, item.sku);
+                return (
+                  <Link
+                    key={item.sku}
+                    href={`/item/${item.slug}`}
+                    className={pageStyles.card}
+                  >
+                    <span className={pageStyles.cardMedia}>
+                      {item.image ? (
+                        <SafeImage
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className={pageStyles.cardImg}
+                        />
+                      ) : (
+                        <span className={pageStyles.cardPlaceholder}>
+                          {item.name[0]}
+                        </span>
+                      )}
+                    </span>
+                    <span className={pageStyles.cardBody}>
+                      <span className={pageStyles.cardName}>{item.name}</span>
+                      {itemPrice.display ? (
+                        <span className={pageStyles.cardPrice}>{itemPrice.display}</span>
+                      ) : (
+                        <span className={pageStyles.cardPrice}>See live menu</span>
+                      )}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={pageStyles.emptyState}>
+              <h3>Live cigarette cards are empty right now</h3>
+              <p>
+                Open the current cigarette shelf at{" "}
+                <Link href={PATHS.itemsCigarettes}>/items/cigarettes</Link> or
+                call {STORE.phoneDisplay} before you travel to 1504 for one
+                pack or carton.
+              </p>
+            </div>
+          )}
         </section>
 
         <section>
