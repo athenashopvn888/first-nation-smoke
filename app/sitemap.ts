@@ -240,6 +240,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${BASE}/resources/why-does-my-joint-keep-going-out`,
+      lastModified: "2026-12-30",
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     ...seoPages,
     ...fleetArticlePages,
   ];
