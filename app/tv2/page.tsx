@@ -1,4 +1,5 @@
 "use client";
+import SetbCard from "./SetbCard";
 import { useState, useEffect, useCallback, useRef } from "react";
 import styles from "./tv2.module.css";
 import { useCigaretteState } from "../components/CigaretteStateProvider";
@@ -328,7 +329,8 @@ export default function TV2Page() {
           <div className={styles.grid}>
             {visibleTvCards(CARD_CONFIG, tvCig.show).map(card => {
               const isCig = card.id === "CIGARETTES";
-              const shelf = items.filter(card.filter).filter(it => card.id === "CIGARETTES" || !(daytime && isNicotineItem(it)));
+              // The legacy feed may append combined aliases for packs already returned by POS.
+              const shelf = items.filter(card.filter).filter(it => !isCig || /^\d+$/.test(it.sku)).filter(it => card.id === "CIGARETTES" || !(daytime && isNicotineItem(it)));
               const filtered = isCig && !tvCig.show ? shelf.filter((it) => !isRealCigaretteItem(it)) : shelf;
               const broken = sheetBroken[card.id] || {};
               const sheet = pickTv2Sheet(fleetTv.cards[card.id], {
@@ -392,6 +394,9 @@ export default function TV2Page() {
                 );
               }
 
+              if (card.id === "CIGARETTES" && tvCig.show && filtered.length) {
+                return <SetbCard postersOn={!daytime} key={card.id} title={card.title} items={filtered} />;
+              }
               return (
                 <ItemCard key={card.id} title={card.title} accent={card.accent}
                   items={filtered} hiIdx={highlights[card.id]||0} preset={card.preset}
